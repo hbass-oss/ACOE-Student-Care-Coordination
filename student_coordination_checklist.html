@@ -1,0 +1,490 @@
+
+<h2 class="sr-only">Student coordination process checklist — a section-by-section tracker for SPAS leadership teams managing care team meetings for at-risk students</h2>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-size:14px;line-height:1.5;color:var(--color-text-primary)}
+
+.top-bar{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;margin-bottom:1.25rem}
+.page-title{font-size:18px;font-weight:500}
+.page-sub{font-size:13px;color:var(--color-text-secondary);margin-top:2px}
+
+.student-strip{background:var(--color-background-secondary);border-radius:var(--border-radius-lg);padding:12px 16px;margin-bottom:1.25rem;display:grid;grid-template-columns:1fr 1fr 1fr auto;gap:12px;align-items:center}
+.sf-label{font-size:11px;color:var(--color-text-tertiary);margin-bottom:3px}
+.sf-val{font-size:13px;font-weight:500}
+.sf-val input{width:100%;background:none;border:none;font-size:13px;font-weight:500;color:var(--color-text-primary);padding:0;outline:none}
+.sf-val input::placeholder{color:var(--color-text-tertiary);font-weight:400}
+
+.risk-row{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:1.25rem}
+.risk-chip{display:flex;align-items:center;gap:5px;padding:4px 10px;border-radius:20px;font-size:12px;font-weight:500;border:0.5px solid var(--color-border-tertiary);background:var(--color-background-primary);color:var(--color-text-secondary);cursor:pointer;transition:all .15s;user-select:none}
+.risk-chip.on{border-color:transparent}
+.risk-chip.on .rc-dot{background:currentColor}
+.rc-dot{width:7px;height:7px;border-radius:50%;background:var(--color-border-secondary);flex-shrink:0;transition:background .15s}
+.risk-score-badge{margin-left:auto;display:flex;align-items:center;gap:8px;flex-shrink:0}
+.score-num{font-size:22px;font-weight:500}
+.score-label{font-size:11px;color:var(--color-text-secondary)}
+
+.section-card{background:var(--color-background-primary);border:0.5px solid var(--color-border-tertiary);border-radius:var(--border-radius-lg);margin-bottom:10px;overflow:hidden}
+.section-head{display:flex;align-items:center;gap:10px;padding:10px 14px;cursor:pointer;user-select:none}
+.section-head:hover{background:var(--color-background-secondary)}
+.sec-accent{width:4px;border-radius:2px;flex-shrink:0;align-self:stretch}
+.sec-title{font-size:14px;font-weight:500;flex:1}
+.sec-meta{font-size:12px;color:var(--color-text-secondary)}
+.sec-pct{font-size:13px;font-weight:500;min-width:30px;text-align:right}
+.prog-track{width:64px;height:4px;background:var(--color-background-secondary);border-radius:2px;overflow:hidden;flex-shrink:0}
+.prog-fill{height:100%;border-radius:2px;transition:width .35s}
+.chev{font-size:15px;color:var(--color-text-tertiary);transition:transform .2s;flex-shrink:0}
+.chev.open{transform:rotate(180deg)}
+
+.section-body{display:none;border-top:0.5px solid var(--color-border-tertiary)}
+.section-body.open{display:block}
+
+.check-item{display:grid;grid-template-columns:20px 1fr auto;gap:8px;align-items:start;padding:9px 14px;border-bottom:0.5px solid var(--color-border-tertiary)}
+.check-item:last-child{border-bottom:none}
+.check-item:hover{background:var(--color-background-secondary)}
+.cb{width:16px;height:16px;border-radius:4px;border:1.5px solid var(--color-border-secondary);cursor:pointer;flex-shrink:0;margin-top:1px;transition:all .15s;display:flex;align-items:center;justify-content:center}
+.cb.checked{background:var(--color-background-success);border-color:var(--color-border-success)}
+.cb.checked::after{content:'';width:8px;height:5px;border-left:1.5px solid var(--color-text-success);border-bottom:1.5px solid var(--color-text-success);transform:rotate(-45deg) translateY(-1px)}
+.item-text{font-size:13px;line-height:1.4}
+.item-text.done{color:var(--color-text-tertiary);text-decoration:line-through}
+.item-who{font-size:11px;color:var(--color-text-tertiary);margin-top:2px}
+.assignee{font-size:11px;color:var(--color-text-secondary);white-space:nowrap;cursor:pointer;padding:2px 6px;border-radius:var(--border-radius-md);border:0.5px solid var(--color-border-tertiary);background:none;transition:background .15s}
+.assignee:hover{background:var(--color-background-secondary)}
+
+.note-strip{padding:8px 14px 10px;border-top:0.5px solid var(--color-border-tertiary)}
+.note-strip textarea{width:100%;font-size:12px;border:0.5px solid var(--color-border-tertiary);border-radius:var(--border-radius-md);padding:7px 10px;background:var(--color-background-primary);color:var(--color-text-primary);resize:vertical;min-height:52px;line-height:1.5}
+.note-strip textarea:focus{outline:none;border-color:var(--color-border-primary)}
+.note-label{font-size:11px;color:var(--color-text-secondary);margin-bottom:4px}
+
+.overall-bar{background:var(--color-background-secondary);border-radius:var(--border-radius-md);padding:12px 16px;margin-bottom:1.25rem;display:flex;align-items:center;gap:14px}
+.ov-track{flex:1;height:8px;background:var(--color-background-primary);border-radius:4px;overflow:hidden}
+.ov-fill{height:100%;border-radius:4px;background:#1D9E75;transition:width .4s}
+.ov-label{font-size:13px;font-weight:500;min-width:36px;text-align:right}
+.ov-title{font-size:13px;color:var(--color-text-secondary);white-space:nowrap}
+
+.action-row{display:flex;gap:8px;margin-bottom:1.25rem;flex-wrap:wrap}
+.act-btn{font-size:12px;padding:6px 14px;border-radius:var(--border-radius-md);border:0.5px solid var(--color-border-secondary);background:none;color:var(--color-text-primary);cursor:pointer;transition:all .15s}
+.act-btn:hover{background:var(--color-background-secondary)}
+.act-btn.primary{background:var(--color-background-primary);border-color:var(--color-border-primary);font-weight:500}
+
+.trigger-banner{border-radius:var(--border-radius-md);padding:9px 14px;margin-bottom:1.25rem;border-left:4px solid;font-size:13px}
+.trigger-banner.none{background:var(--color-background-secondary);border-color:var(--color-border-secondary);color:var(--color-text-secondary)}
+.trigger-banner.monitor{background:var(--color-background-info);border-color:var(--color-border-info);color:var(--color-text-info)}
+.trigger-banner.convene{background:var(--color-background-warning);border-color:var(--color-border-warning);color:var(--color-text-warning)}
+.trigger-banner.urgent{background:var(--color-background-danger);border-color:var(--color-border-danger);color:var(--color-text-danger)}
+</style>
+
+<div style="padding:1rem 0">
+
+<div class="top-bar">
+  <div>
+    <div class="page-title">Student coordination checklist</div>
+    <div class="page-sub">SPAS leadership · care team process tracker</div>
+  </div>
+  <div style="display:flex;gap:6px">
+    <button class="act-btn" onclick="resetAll()"><i class="ti ti-refresh" aria-hidden="true" style="font-size:13px;vertical-align:-1px;margin-right:4px"></i>New student</button>
+    <button class="act-btn primary" onclick="sendPrompt('Generate a printable PDF summary of the completed student coordination checklist, including the risk score, team members assigned, notes from each section, and the action plan.')">Export summary ↗</button>
+  </div>
+</div>
+
+<div class="student-strip">
+  <div>
+    <div class="sf-label">Student name</div>
+    <div class="sf-val"><input id="f-name" placeholder="Last, First" oninput="saveState()"></div>
+  </div>
+  <div>
+    <div class="sf-label">School / program</div>
+    <div class="sf-val"><input id="f-school" placeholder="Site name" oninput="saveState()"></div>
+  </div>
+  <div>
+    <div class="sf-label">Meeting date</div>
+    <div class="sf-val"><input id="f-date" type="date" oninput="saveState()"></div>
+  </div>
+  <div style="text-align:right">
+    <div class="sf-label">Facilitator</div>
+    <div class="sf-val"><input id="f-fac" placeholder="Name" oninput="saveState()" style="text-align:right"></div>
+  </div>
+</div>
+
+<div style="font-size:11px;font-weight:500;color:var(--color-text-secondary);letter-spacing:.05em;margin-bottom:6px">RISK FACTORS PRESENT</div>
+<div class="risk-row" id="risk-row">
+  <div class="risk-chip" data-risk="truancy" onclick="toggleRisk(this)" style="--on-bg:#E1F5EE;--on-color:#085041">
+    <span class="rc-dot"></span>Chronic truancy
+  </div>
+  <div class="risk-chip" data-risk="mkv" onclick="toggleRisk(this)" style="--on-bg:#E6F1FB;--on-color:#0C447C">
+    <span class="rc-dot"></span>McKinney-Vento
+  </div>
+  <div class="risk-chip" data-risk="probation" onclick="toggleRisk(this)" style="--on-bg:#FAEEDA;--on-color:#633806">
+    <span class="rc-dot"></span>On probation
+  </div>
+  <div class="risk-chip" data-risk="foster" onclick="toggleRisk(this)" style="--on-bg:#FAECE7;--on-color:#712B13">
+    <span class="rc-dot"></span>Foster care
+  </div>
+  <div class="risk-chip" data-risk="iep" onclick="toggleRisk(this)" style="--on-bg:#EEEDFE;--on-color:#3C3489">
+    <span class="rc-dot"></span>IEP / Special Ed
+  </div>
+  <div class="risk-chip" data-risk="el" onclick="toggleRisk(this)" style="--on-bg:#EAF3DE;--on-color:#27500A">
+    <span class="rc-dot"></span>English Learner
+  </div>
+  <div class="risk-score-badge">
+    <div>
+      <div class="sf-label" style="text-align:right">Risk score</div>
+      <div class="score-num" id="score-display" style="color:var(--color-text-primary)">0 / 6</div>
+    </div>
+  </div>
+</div>
+
+<div class="trigger-banner none" id="trigger-banner">Select risk factors above to see the recommended response level.</div>
+
+<div class="overall-bar">
+  <div class="ov-title">Overall progress</div>
+  <div class="ov-track"><div class="ov-fill" id="ov-fill"></div></div>
+  <div class="ov-label" id="ov-label">0%</div>
+</div>
+
+<div id="sections-container"></div>
+
+</div>
+
+<script>
+const SECTIONS = [
+  {
+    id:'prep', title:'Before the meeting', color:'#1D9E75',
+    note:true, noteLabel:'Pre-meeting notes (data pulled, gaps identified)',
+    items:[
+      {id:'pr1', text:'Pull Aeries data — attendance rate YTD, school transfer count, EL and IEP flags', who:'Program Manager'},
+      {id:'pr2', text:'Pull attendance / effort spreadsheet — weekly pattern, teacher notes, contact log', who:'Site leader'},
+      {id:'pr3', text:'Confirm risk score — count concurrent risk factors, determine response level', who:'Site leader'},
+      {id:'pr4', text:'Retrieve prior care team notes, PACT case history, and previous interventions from ESHR', who:'Ed Liaison'},
+      {id:'pr5', text:'Identify and invite all relevant partners based on active risk factors', who:'Site leader'},
+      {id:'pr6', text:'Confirm signed ROI is on file for every external agency partner invited', who:'Site leader'},
+      {id:'pr7', text:'Book room / video link — send calendar invite with agenda and student background summary', who:'Site leader'},
+    ]
+  },
+  {
+    id:'open', title:'Opening the meeting', color:'#185FA5',
+    note:false,
+    items:[
+      {id:'op1', text:'Introduce all attendees and their role in the student\'s life', who:'Facilitator'},
+      {id:'op2', text:'Establish confidentiality norms — what stays in the room', who:'Facilitator'},
+      {id:'op3', text:'Confirm purpose: problem-solving, not complaint session', who:'Facilitator'},
+      {id:'op4', text:'Confirm ROIs are in place for all external agency partners present', who:'Facilitator'},
+    ]
+  },
+  {
+    id:'strengths', title:'Strengths first', color:'#3B6D11',
+    note:true, noteLabel:'Strengths and protective factors noted',
+    items:[
+      {id:'st1', text:'Name what the student is good at and what they care about', who:'All'},
+      {id:'st2', text:'Identify protective factors in the family or community', who:'All'},
+      {id:'st3', text:'Ask: when was this student successful — what was different then?', who:'Facilitator'},
+    ]
+  },
+  {
+    id:'data', title:'Data review — what we know', color:'#534AB7',
+    note:true, noteLabel:'Key data points and partner observations',
+    items:[
+      {id:'da1', text:'Share attendance trend: rate, pattern, excused vs. unexcused', who:'Site leader'},
+      {id:'da2', text:'Share academic performance: grades, course completion, effort ratings', who:'Site leader'},
+      {id:'da3', text:'Share school transfer history — how many schools, how recently', who:'Site leader'},
+      {id:'da4', text:'Probation Officer shares case status, conditions, compliance, court dates', who:'Probation Officer'},
+      {id:'da5', text:'SSA Case Worker shares placement type, stability, upcoming changes', who:'SSA Case Worker'},
+      {id:'da6', text:'SpEd teacher shares IEP progress, service minutes, behavioral plan status', who:'SpEd teacher'},
+      {id:'da7', text:'Social Worker shares prior contacts, family situation, community context', who:'Social Worker'},
+      {id:'da8', text:'Each partner flags anything that conflicts across sources', who:'All'},
+    ]
+  },
+  {
+    id:'tried', title:'What has been tried', color:'#854F0B',
+    note:true, noteLabel:'Interventions tried, outcomes, and remaining gaps',
+    items:[
+      {id:'tr1', text:'Document every intervention deployed — by whom, when, what happened', who:'Facilitator / note-taker'},
+      {id:'tr2', text:'List every resource connected — transportation, counseling, housing, employment', who:'All'},
+      {id:'tr3', text:'Ask: what has the student / family said about why school isn\'t working?', who:'Facilitator'},
+      {id:'tr4', text:'Identify gaps — what was flagged as a barrier but never addressed?', who:'All'},
+      {id:'tr5', text:'Check for duplicate or conflicting efforts across agencies', who:'Facilitator'},
+    ]
+  },
+  {
+    id:'root', title:'Root cause discussion', color:'#993C1D',
+    note:true, noteLabel:'Team\'s best current understanding of root cause',
+    items:[
+      {id:'rc1', text:'Name the root cause — concrete barrier, relational breakdown, systems gap, or safety concern', who:'All'},
+      {id:'rc2', text:'Determine: is this something we can address directly, or does it need a referral?', who:'All'},
+      {id:'rc3', text:'Identify what we don\'t know yet and who is best positioned to find out', who:'Facilitator'},
+    ]
+  },
+  {
+    id:'action', title:'Action plan', color:'#0F6E56',
+    note:true, noteLabel:'Actions, owners, and due dates',
+    items:[
+      {id:'ac1', text:'Name at least one action per domain relevant to this student', who:'All'},
+      {id:'ac2', text:'Assign one named person (not a team or agency) to each action', who:'Facilitator'},
+      {id:'ac3', text:'Set a specific due date for each action — not "soon"', who:'Facilitator'},
+      {id:'ac4', text:'Define what success looks like — what would tell us this worked?', who:'All'},
+      {id:'ac5', text:'Confirm who maintains the relationship with student / family between meetings', who:'All'},
+    ]
+  },
+  {
+    id:'close', title:'Closing and accountability', color:'#1A2B4A',
+    note:true, noteLabel:'Next steps, check-in date, distribution plan',
+    items:[
+      {id:'cl1', text:'Set next check-in date — 2 weeks for score 4+, 30 days for score 2–3', who:'Facilitator'},
+      {id:'cl2', text:'Confirm who sends meeting notes and to whom, and by when', who:'Facilitator'},
+      {id:'cl3', text:'Confirm PACT referral status — submitted, active, or not needed', who:'Ed Liaison'},
+      {id:'cl4', text:'Save completed notes to ESHR and student file', who:'Note-taker'},
+    ]
+  }
+];
+
+const state = {
+  checks: {},
+  notes: {},
+  riskFactors: new Set(),
+  open: {},
+  fields: {}
+};
+
+const TEAM = ['Site leader','Program Manager','Ed Liaison','Social Worker','Dir. Strategic Initiatives','Dir. Student Welfare','Dir. Social Work'];
+
+function saveState() {
+  try {
+    const s = {
+      checks: state.checks,
+      notes: state.notes,
+      riskFactors: [...state.riskFactors],
+      open: state.open,
+      name: document.getElementById('f-name').value,
+      school: document.getElementById('f-school').value,
+      date: document.getElementById('f-date').value,
+      fac: document.getElementById('f-fac').value,
+    };
+    localStorage.setItem('coord_checklist', JSON.stringify(s));
+  } catch(e) {}
+}
+
+function loadState() {
+  try {
+    const raw = localStorage.getItem('coord_checklist');
+    if (!raw) return;
+    const s = JSON.parse(raw);
+    state.checks = s.checks || {};
+    state.notes = s.notes || {};
+    state.riskFactors = new Set(s.riskFactors || []);
+    state.open = s.open || {};
+    document.getElementById('f-name').value = s.name || '';
+    document.getElementById('f-school').value = s.school || '';
+    document.getElementById('f-date').value = s.date || '';
+    document.getElementById('f-fac').value = s.fac || '';
+  } catch(e) {}
+}
+
+function toggleRisk(chip) {
+  const key = chip.dataset.risk;
+  if (state.riskFactors.has(key)) {
+    state.riskFactors.delete(key);
+    chip.classList.remove('on');
+    chip.style.background = '';
+    chip.style.color = '';
+    chip.querySelector('.rc-dot').style.background = '';
+  } else {
+    state.riskFactors.add(key);
+    chip.classList.add('on');
+    chip.style.background = chip.style.getPropertyValue('--on-bg');
+    chip.style.color = chip.style.getPropertyValue('--on-color');
+    chip.querySelector('.rc-dot').style.background = chip.style.getPropertyValue('--on-color');
+  }
+  updateRiskDisplay();
+  saveState();
+}
+
+function restoreRiskChips() {
+  document.querySelectorAll('.risk-chip').forEach(chip => {
+    const key = chip.dataset.risk;
+    if (state.riskFactors.has(key)) {
+      chip.classList.add('on');
+      chip.style.background = chip.style.getPropertyValue('--on-bg');
+      chip.style.color = chip.style.getPropertyValue('--on-color');
+      chip.querySelector('.rc-dot').style.background = chip.style.getPropertyValue('--on-color');
+    }
+  });
+  updateRiskDisplay();
+}
+
+function updateRiskDisplay() {
+  const n = state.riskFactors.size;
+  const score = document.getElementById('score-display');
+  const banner = document.getElementById('trigger-banner');
+  score.textContent = n + ' / 6';
+  if (n === 0) {
+    score.style.color = 'var(--color-text-primary)';
+    banner.className = 'trigger-banner none';
+    banner.textContent = 'Select risk factors above to see the recommended response level.';
+  } else if (n === 1) {
+    score.style.color = 'var(--color-text-info)';
+    banner.className = 'trigger-banner monitor';
+    banner.innerHTML = '<strong>Monitor</strong> — 1 risk factor. Document in Aeries, flag to site leader. Re-screen in 30 days or if conditions change. No care team meeting required yet.';
+  } else if (n <= 3) {
+    score.style.color = 'var(--color-text-warning)';
+    banner.className = 'trigger-banner convene';
+    banner.innerHTML = '<strong>Convene care team</strong> — ' + n + ' concurrent risk factors. Schedule within 10 school days. Invite all partners connected to active risk factors.';
+  } else {
+    score.style.color = 'var(--color-text-danger)';
+    banner.className = 'trigger-banner urgent';
+    banner.innerHTML = '<strong>High priority</strong> — ' + n + ' concurrent risk factors. Convene within 5 school days. Notify site administrator today. Consider immediate PACT referral (Pathway C criteria met).';
+  }
+}
+
+function toggleCheck(id) {
+  state.checks[id] = !state.checks[id];
+  saveState();
+  renderAll();
+}
+
+function toggleSection(id) {
+  state.open[id] = state.open[id] === false ? true : false;
+  const body = document.getElementById('body-' + id);
+  const chev = document.getElementById('chev-' + id);
+  const isOpen = state.open[id] !== false;
+  body.classList.toggle('open', isOpen);
+  chev.classList.toggle('open', isOpen);
+  saveState();
+}
+
+function cycleAssignee(itemId) {
+  const current = state.checks['who_' + itemId] || 0;
+  state.checks['who_' + itemId] = (current + 1) % (TEAM.length + 1);
+  saveState();
+  renderAll();
+}
+
+function renderAll() {
+  let totalItems = 0, totalDone = 0;
+  const container = document.getElementById('sections-container');
+
+  SECTIONS.forEach(sec => {
+    const card = document.getElementById('card-' + sec.id);
+    if (!card) return;
+
+    const done = sec.items.filter(it => state.checks[it.id]).length;
+    const total = sec.items.length;
+    const pct = total > 0 ? Math.round(done / total * 100) : 0;
+    totalItems += total;
+    totalDone += done;
+
+    card.querySelector('.prog-fill').style.width = pct + '%';
+    card.querySelector('.prog-fill').style.background = sec.color;
+    card.querySelector('.sec-pct').textContent = pct + '%';
+    card.querySelector('.sec-pct').style.color = pct === 100 ? 'var(--color-text-success)' : 'var(--color-text-secondary)';
+    card.querySelector('.sec-meta').textContent = done + ' / ' + total;
+
+    sec.items.forEach(it => {
+      const cb = document.getElementById('cb-' + it.id);
+      const txt = document.getElementById('txt-' + it.id);
+      if (!cb || !txt) return;
+      const isDone = !!state.checks[it.id];
+      cb.classList.toggle('checked', isDone);
+      txt.classList.toggle('done', isDone);
+      const whoIdx = state.checks['who_' + it.id] || 0;
+      const whoEl = document.getElementById('who-' + it.id);
+      if (whoEl) whoEl.textContent = whoIdx === 0 ? it.who : TEAM[whoIdx - 1];
+    });
+  });
+
+  const pct = totalItems > 0 ? Math.round(totalDone / totalItems * 100) : 0;
+  document.getElementById('ov-fill').style.width = pct + '%';
+  document.getElementById('ov-label').textContent = pct + '%';
+}
+
+function buildSections() {
+  const container = document.getElementById('sections-container');
+  container.innerHTML = '';
+
+  SECTIONS.forEach(sec => {
+    const isOpen = state.open[sec.id] !== false;
+    const done = sec.items.filter(it => state.checks[it.id]).length;
+    const total = sec.items.length;
+    const pct = total > 0 ? Math.round(done / total * 100) : 0;
+
+    const card = document.createElement('div');
+    card.className = 'section-card';
+    card.id = 'card-' + sec.id;
+
+    const head = document.createElement('div');
+    head.className = 'section-head';
+    head.onclick = () => toggleSection(sec.id);
+    head.innerHTML = `
+      <div class="sec-accent" style="background:${sec.color}"></div>
+      <div class="sec-title">${sec.title}</div>
+      <div class="sec-meta">${done} / ${total}</div>
+      <div class="prog-track"><div class="prog-fill" style="width:${pct}%;background:${sec.color}"></div></div>
+      <div class="sec-pct" style="color:${pct===100?'var(--color-text-success)':'var(--color-text-secondary)'}">${pct}%</div>
+      <i class="ti ti-chevron-down chev ${isOpen ? 'open' : ''}" id="chev-${sec.id}" aria-hidden="true"></i>
+    `;
+
+    const body = document.createElement('div');
+    body.className = 'section-body' + (isOpen ? ' open' : '');
+    body.id = 'body-' + sec.id;
+
+    sec.items.forEach(it => {
+      const isDone = !!state.checks[it.id];
+      const whoIdx = state.checks['who_' + it.id] || 0;
+      const whoLabel = whoIdx === 0 ? it.who : TEAM[whoIdx - 1];
+
+      const row = document.createElement('div');
+      row.className = 'check-item';
+      row.innerHTML = `
+        <div class="cb ${isDone ? 'checked' : ''}" id="cb-${it.id}" onclick="toggleCheck('${it.id}')" role="checkbox" aria-checked="${isDone}" tabindex="0" onkeydown="if(event.key===' '||event.key==='Enter'){event.preventDefault();toggleCheck('${it.id}')}"></div>
+        <div>
+          <div class="item-text ${isDone ? 'done' : ''}" id="txt-${it.id}">${it.text}</div>
+        </div>
+        <div style="display:flex;flex-direction:column;align-items:flex-end;gap:3px;flex-shrink:0">
+          <button class="assignee" id="who-${it.id}" onclick="cycleAssignee('${it.id}')" title="Click to reassign">${whoLabel}</button>
+        </div>
+      `;
+      body.appendChild(row);
+    });
+
+    if (sec.note) {
+      const noteDiv = document.createElement('div');
+      noteDiv.className = 'note-strip';
+      const savedNote = state.notes[sec.id] || '';
+      noteDiv.innerHTML = `
+        <div class="note-label">${sec.noteLabel}</div>
+        <textarea id="note-${sec.id}" placeholder="Notes from this section..." oninput="state.notes['${sec.id}']=this.value;saveState()">${savedNote}</textarea>
+      `;
+      body.appendChild(noteDiv);
+    }
+
+    card.appendChild(head);
+    card.appendChild(body);
+    container.appendChild(card);
+  });
+}
+
+function resetAll() {
+  if (!confirm('Start a new student checklist? Current progress will be cleared.')) return;
+  localStorage.removeItem('coord_checklist');
+  Object.keys(state.checks).forEach(k => delete state.checks[k]);
+  Object.keys(state.notes).forEach(k => delete state.notes[k]);
+  state.riskFactors.clear();
+  Object.keys(state.open).forEach(k => delete state.open[k]);
+  document.getElementById('f-name').value = '';
+  document.getElementById('f-school').value = '';
+  document.getElementById('f-date').value = '';
+  document.getElementById('f-fac').value = '';
+  document.querySelectorAll('.risk-chip').forEach(c => {
+    c.classList.remove('on');
+    c.style.background = '';
+    c.style.color = '';
+    c.querySelector('.rc-dot').style.background = '';
+  });
+  updateRiskDisplay();
+  buildSections();
+  renderAll();
+}
+
+loadState();
+buildSections();
+restoreRiskChips();
+renderAll();
+</script>
